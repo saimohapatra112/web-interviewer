@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Gemini Interviewer (Web)</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f2f2f2; }
+        textarea, input { width: 100%; margin-top: 10px; }
+        #conversation { white-space: pre-wrap; background: #fff; padding: 10px; border: 1px solid #ccc; height: 300px; overflow-y: scroll; }
+    </style>
+</head>
+<body>
+    <h1>🧠 Gemini AI Interviewer</h1>
+
+    <input type="file" id="resumeFile" />
+    <button onclick="uploadResume()">Upload Resume</button>
+
+    <div id="status"></div>
+    <div id="conversation"></div>
+
+    <textarea id="userInput" placeholder="Type your answer here..."></textarea>
+    <button onclick="submitAnswer()">Submit Answer</button>
+    <button onclick="startVoiceInput()">🎤 Speak</button>
+
+    <script>
+        let resumeText = "";
+        let conversation = "";
+
+        async function uploadResume() {
+            const fileInput = document.getElementById('resumeFile');
+            const file = fileInput.files[0];
+            if (!file) return alert("Please select a resume.");
+
+            const formData = new FormData();
+            formData.append("resume", file);
+
+            const res = await fetch("http://localhost:5000/upload_resume", {
+                method: "POST",
+                body: formData
+            });
+            const data = await res.json();
+            resumeText = data.resume_text;
+            conversation = "";
+            document.getElementById("conversation").innerText = "🤖 Interviewer: Let's begin.";
+            await getQuestion("Let's begin.");
+        }
+
+        async function getQuestion(userResponse) {
+            const res = await fetch("http://localhost:5000/ask", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    resume_text: resumeText,
+                    conversation: conversation,
+                    user_response: userResponse
+                })
+            });
+
+            const data = await res.json();
+            const question = data.question;
+            conversation += `\nCandidate: ${userResponse}\nInterviewer: ${question}`;
+            document.getElementById("conversation").innerText = conversation;
+
+            // Speak the question
+            const synth = window.speechSynthesis;
+            synth.speak(new SpeechSynthesisUtterance(question));
+        }
+
+        async function submitAnswer() {
+            const input = document.getElementById("userInput");
+            const answer = input.value.trim();
+            if (!answer) return;
+
+            input.value = "";
+            await getQuestion(answer);
+        }
+
+       let recognition; // Declare globally to manage restart
+
+       function startVoiceInput() {
+           const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+           recognition = new SpeechRecognition();
+       
+           recognition.lang = "en-US";
+           recognition.interimResults = false;
+           recognition.continuous = true; // ✅ Allow long, slow, or paused speech
+           recognition.maxAlternatives = 1;
+       
+           document.getElementById("status").innerText = "🎙️ Listening... (speak now)";
+       
+           recognition.onresult = async (event) => {
+               const transcript = event.results[event.results.length - 1][0].transcript;
+               document.getElementById("userInput").value = transcript;
+               document.getElementById("status").innerText = "✅ Voice captured.";
+               recognition.stop(); // Optional: stop after receiving response
+           };
+       
+           recognition.onerror = (event) => {
+               console.error("Speech recognition error:", event.error);
+               document.getElementById("status").innerText = "❌ Error: " + event.error;
+           };
+       
+           recognition.onend = () => {
+               console.log("Recognition ended.");
+               if (!document.getElementById("userInput").value) {
+                   // 🔁 Restart listening if no input was captured
+                   document.getElementById("status").innerText = "⏳ Waiting for speech again...";
+                   setTimeout(() => recognition.start(), 500);
+               }
+           };
+       
+           recognition.start();
+       }
+
+    </script>
+    
+</body>
+</html>

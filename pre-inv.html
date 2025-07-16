@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nirmalya AI - Video Interview</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #bf05ff;
+            --primary-light: #f6d9ff;
+            --secondary-color: #3f37c9;
+            --accent-color: #4895ef;
+            --dark-color: #100000;
+            --light-color: #2e669e;
+            --success-color: #43c4eb;
+            --warning-color: #f72585;
+            --ai-color: #bf05ff;
+            --user-color: #f40000;
+            --gradient: linear-gradient(135deg, #c105ff 0%, #08040e 100%);
+            --border-radius: 12px;
+            --box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f7fb;
+            color: var(--dark-color);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+        }
+        
+        /* Header Styles */
+        .app-header {
+            background-color: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--box-shadow);
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .logo-icon {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+        
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--dark-color);
+        }
+        
+        .interview-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        
+        .interview-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .interview-position {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* Chat Section */
+        .chat-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            overflow: hidden;
+            background-color: white;
+            position: relative;
+        }
+        
+        
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            height: 100%;
+            width: 0%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 0;
+            scroll-behavior: smooth;
+        }
+        
+        .message {
+            display: flex;
+            margin-bottom: 1.25rem;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .ai-message {
+            align-self: flex-start;
+            margin-right: auto;
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            margin-left: auto;
+            flex-direction: row-reverse;
+        }
+        
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 12px;
+            flex-shrink: 0;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .ai-avatar {
+            background-color: var(--ai-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        
+        .user-avatar {
+            background-color: var(--user-color);
+            box-shadow: 0 0 0 3px #e0d6ff;
+        }
+        
+        .message-content {
+            padding: 0.875rem 1.25rem;
+            border-radius: var(--border-radius);
+            max-width: calc(100% - 60px);
+            line-height: 1.5;
+            position: relative;
+        }
+        
+        .ai-message .message-content {
+            background: linear-gradient(135deg, rgb(175, 5, 175), rgb(238, 98, 67));
+            border-bottom-left-radius: 4px;
+            color: white;
+        }
+        
+        .user-message .message-content {
+            background: linear-gradient(135deg, rgb(244, 122, 0), var(--secondary-color));
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message-sender {
+            font-weight: 600;
+            font-size: 0.75rem;
+            margin-bottom: 0.25rem;
+            display: block;
+        }
+        
+        .ai-message .message-sender {
+            color: var(white);
+        }
+        
+        .user-message .message-sender {
+            color: white;
+            opacity: 0.9;
+        }
+        
+        /* Video Section */
+        .video-section {
+            width: 320px;
+            background-color: var(--dark-color);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+        
+        .video-container {
+            position: relative;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            background-color: black;
+            aspect-ratio: 16/9;
+            margin-bottom: 1rem;
+        }
+        
+        .video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-timer {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+        
+        .video-status {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .video-status i {
+            margin-right: 4px;
+            color: var(--success-color);
+        }
+        
+        .video-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: auto;
+        }
+        
+        .control-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+        }
+        
+        .control-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .control-btn.record {
+            background-color: var(--warning-color);
+            box-shadow: 0 0 0 4px rgba(247, 37, 133, 0.3);
+        }
+        
+        .control-btn.record:hover {
+            background-color: #f72585;
+            box-shadow: 0 0 0 6px rgba(247, 37, 133, 0.3);
+        }
+        
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* Status Bar */
+        .status-bar {
+            padding: 0.75rem 1.5rem;
+            background-color: white;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+        
+        .status-message {
+            color: #6b7280;
+            font-style: italic;
+        }
+        
+        .question-progress {
+            width: 120px;
+            height: 6px;
+            background-color: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .question-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), var(--success-color));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        /* Welcome Screen */
+        .welcome-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            z-index: 20;
+            text-align: center;
+        }
+        
+        .welcome-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .welcome-icon {
+            font-size: 3.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            background-color: var(--primary-light);
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .welcome-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+        
+        .welcome-subtitle {
+            font-size: 1.1rem;
+            color: #6b7280;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .checklist {
+            text-align: left;
+            margin: 2rem 0;
+        }
+        
+        .checklist-item {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+            padding: 0.5rem 0;
+        }
+        
+        .checklist-icon {
+            margin-right: 12px;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            margin-top: 2px;
+        }
+        
+        .checklist-text {
+            flex: 1;
+            color: #4b5563;
+        }
+        
+        .btn-start {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 0.875rem 2.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 50px;
+            border: none;
+            margin-top: 1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(67, 97, 238, 0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(67, 97, 238, 0.25);
+            color: white;
+        }
+        
+        .btn-start:active {
+            transform: translateY(0);
+        }
+        
+        /* Loading Screen */
+        .loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 15;
+            text-align: center;
+        }
+        
+        .spinner {
+            width: 3.5rem;
+            height: 3.5rem;
+            margin: 2rem auto;
+            color: var(--primary-color);
+        }
+        
+        .loading-text {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+        
+        .loading-subtext {
+            color: #6b7280;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        /* AI Video Indicator */
+        .ai-speaking {
+            display: flex;
+            align-items: center;
+            background-color: #bf05ff;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem; 
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .ai-speaking i {
+            margin-right: 6px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .video-section {
+                width: 280px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .video-section {
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid #e5e7eb;
+                padding: 1rem;
+            }
+            
+            .video-container {
+                max-width: 400px;
+                margin: 0 auto 1rem;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            .welcome-content {
+                padding: 0 1rem;
+            }
+            
+            .welcome-title {
+                font-size: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .app-header {
+                padding: 1rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .interview-info {
+                align-items: flex-start;
+            }
+            
+            .chat-section {
+                padding: 1rem;
+            }
+            
+            .message-content {
+                padding: 0.75rem 1rem;
+            }
+            
+            .welcome-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 2.5rem;
+            }
+            
+            .welcome-title {
+                font-size: 1.4rem;
+            }
+            
+            .welcome-subtitle {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="logo-text">Nirmalya AI</div>
+            </div>
+            <div class="interview-info">
+                <div class="interview-title">Pre-screening Interview</div>
+                <div class="interview-position">Hiring Manager</div>
+            </div>
+        </header>
+
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Chat Section -->
+            <section class="chat-section">
+                <div class="progress-container">
+                    <div class="progress-bar" id="interview-progress"></div>
+                </div>
+                
+                <div class="chat-container" id="chat-container">
+                    <!-- Messages will appear here -->
+                </div>
+                
+                <!-- AI Speaking Indicator (will be shown when AI is speaking) --> 
+                <div class="ai-speaking" id="ai-speaking" style="display: none;">
+                    <i class="fas fa-robot"></i>
+                    <span>AI is speaking</span>
+                </div>
+            </section>
+            
+            <!-- Video Section -->
+            <section class="video-section">
+                <div class="video-container">
+                    <video id="user-camera" autoplay muted playsinline></video>
+                    <div class="video-timer" id="video-timer">02:00</div>
+                    <canvas id="face-overlay" style="position:absolute; top:0; left:0; z-index:10;"></canvas>
+                    <div class="video-status" id="video-status">
+                        <i class="fas fa-microphone"></i>
+                        <span>Ready</span>
+                    </div>
+                </div>
+                
+                <div class="question-progress">
+                    <div class="question-progress-bar" id="question-progress"></div>
+                </div>
+                
+                <div class="video-controls">
+                    <button class="control-btn" id="retry-btn" title="Retry" disabled>
+                        <i class="fas fa-redo"></i>
+                    </button>
+                    <button class="control-btn record" id="record-btn" title="Record Answer">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button class="control-btn" id="next-btn" title="Next Question" disabled>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+        </div>
+        <div id="camera-warning" style="display:none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: red; color: white; padding: 10px 20px; font-weight: bold; z-index: 9999; border-radius: 6px;">
+            ⚠️ Please look at the camera!
+        </div>
+
+        <div id="face-warning" style="display:none; position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: darkred; color: white; padding: 10px 20px; font-weight: bold; z-index: 9999; border-radius: 6px;">
+            ⚠️ Multiple faces detected!
+        </div>
+
+        <div id="no-face-warning" style="display:none; position: fixed; top: 100px; left: 50%; transform: translateX(-50%); background: orange; color: black; padding: 10px 20px; font-weight: bold; z-index: 9999; border-radius: 6px;">
+            ⚠️ No face detected.
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-message" id="status-message">
+                Preparing the interview...
+            </div>
+            <div class="question-progress">
+                <div class="question-progress-bar" id="status-progress"></div>
+            </div>
+        </div>
+        
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcome-screen">
+            
+                 <!-- Resume Upload -->
+         <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 9px;">
+             <label for="resume-input" style="width: 160px;">Upload Resume:</label>
+             <input type="file" id="resume-input" accept=".pdf,.docx,.txt" style="width: 220px;" />
+             <button id="upload-resume" style="padding: 0.025px 20px;">Upload</button>
+         </div>
+         <div id="resume-upload-status" style="color: green;"></div>
+
+          <!-- Job Description Upload -->
+    <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 9px;">
+        <label for="job-description-input" style="width: 160px;">Upload JD:</label>
+        <input type="file" id="job-description-input" accept=".pdf,.docx,.txt" style="width: 220px;" />
+        <button onclick="uploadJobDescription()" style="padding: 0.025px 20px;">Upload</button>
+    </div>
+        <div id="jd-upload-status" style="color: green;"></div>
+
+            <div class="welcome-content">
+                <div class="welcome-icon">
+                    <i class="fas fa-video"></i>
+                </div>
+                <h1 class="welcome-title">AI-Powered Video Interview</h1>
+                <p class="welcome-subtitle">
+                    You're about to begin a unique AI-powered video interview.
+                    This interview will help us understand your experience and skills better.
+                </p>
+                
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <div class="checklist-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="checklist-text">
+                            <strong>Use a desktop or laptop</strong> - Mobile devices are not recommended for best experience
+                        </div>
+                    </div>
+                    <div class="checklist-item">
+                        <div class="checklist-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="checklist-text">
+                            <strong>Find a quiet space</strong> - Minimize background noise and distractions
+                        </div>
+                    </div>
+                    <div class="checklist-item">
+                        <div class="checklist-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="checklist-text">
+                            <strong>Enable microphone and camera</strong> - We'll need access to record your responses
+                        </div>
+                    </div>
+                    <div class="checklist-item">
+                        <div class="checklist-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="checklist-text">
+                            <strong>Answer naturally</strong> - Be yourself and answer as you would in a real interview
+                        </div>
+                    </div>
+
+                     <div class="checklist-item">
+                        <div class="checklist-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="checklist-text">
+                            <strong>Use Headphones</strong> - To avoid audio feedback, we recommend using headphones during the interview.
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn-start" id="start-interview">
+                    <i class="fas fa-play"></i> Begin Interview
+                </button>
+            </div>
+        </div>
+        
+        <!-- Loading Screen -->
+        <div class="loading-screen" id="loading-screen">
+            <div class="spinner-border spinner" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h3 class="loading-text">Setting up your interview</h3>
+            <p class="loading-subtext">
+                Please wait while we connect you to Nirmalya AI and prepare the interview environment...
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        let speechTimeout;
+        let recognition;
+        const recordBtn = document.getElementById('record-btn');
+        document.addEventListener('DOMContentLoaded', function() {
+            // UI Elements
+            const welcomeScreen = document.getElementById('welcome-screen');
+            const loadingScreen = document.getElementById('loading-screen');
+            const chatContainer = document.getElementById('chat-container');
+            const startBtn = document.getElementById('start-interview');
+            const statusMessage = document.getElementById('status-message');
+            const retryBtn = document.getElementById('retry-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const progressBar = document.getElementById('interview-progress');
+            const questionProgress = document.getElementById('question-progress');
+            const statusProgress = document.getElementById('status-progress');
+            const videoTimer = document.getElementById('video-timer');
+            const videoStatus = document.getElementById('video-status');
+            const aiSpeakingIndicator = document.getElementById('ai-speaking');
+            document.getElementById('upload-resume').addEventListener('click', uploadResume);
+            // Interview questions
+        let questions = [];
+
+        async function fetchQuestionsFromAPI() {
+       try {
+            const response = await fetch("http://127.0.0.1:5000/ask");
+            if (!response.ok) throw new Error("Failed to fetch questions");
+            questions = await response.json();
+            currentQuestion = 0;
+            askQuestion(currentQuestion);
+        } catch (error) {
+        console.error("Error loading questions:", error);
+    }
+}
+
+            let currentQuestion = 0;
+            let timeLeft = 0;
+            let timerInterval;
+            let isRecording = false;
+            let isAutoProceeding = false;
+            
+            // Speech synthesis (AI voice)
+            const synth = window.speechSynthesis;
+            let voices = [];
+            let aiVoice;
+            
+            // Load voices
+            function loadVoices() {
+                voices = synth.getVoices();
+                aiVoice = voices.find(voice => 
+                voice.name.includes('Microsoft Heera') || 
+                voice.name.includes('Google English') && voice.lang === 'en-IN' ||
+                voice.name.includes('Samantha') // macOS voice
+            );
+}
+            if (synth.onvoiceschanged !== undefined) {
+                synth.onvoiceschanged = loadVoices;
+            }
+            // Initialize speech recognition
+            function initSpeechRecognition() {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechRecognition) {
+                    statusMessage.textContent = "Speech recognition not supported in this browser. Please use Chrome or Edge.";
+                    return null;
+                }
+                
+                recognition = new SpeechRecognition();
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'en-IN';
+                
+                let finalTranscript = '';
+                
+                recognition.onresult = function(event) {
+                    let interimTranscript = '';
+                    
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            finalTranscript += transcript;
+                        } else {
+                            interimTranscript += transcript;
+                        }
+                    }
+                    
+                    // Update UI with interim or final results
+                    const userMessages = document.querySelectorAll('.user-message');
+                    const lastUserMessage = userMessages[userMessages.length - 1];
+                    
+                    if (lastUserMessage && !lastUserMessage.dataset.final) {
+                        lastUserMessage.remove();
+                    }
+                    
+                    if (interimTranscript) {
+                        addMessage("", interimTranscript, false);
+                    } 
+                    if (finalTranscript) {
+                        addMessage("", finalTranscript, false);
+                        document.querySelector('.user-message:last-child').dataset.final = "true";
+                        askNextQuestion(finalTranscript);
+                        finalTranscript = '';
+                    }
+
+                     clearTimeout(speechTimeout);
+                     speechTimeout = setTimeout(() => {
+                         stopSpeechRecognition();
+                         if (finalTranscript.trim()) {
+                             askNextQuestion(finalTranscript.trim());  // send to API
+                             finalTranscript = '';  // reset
+                         }
+                     }, 3000);
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error', event.error);
+                    statusMessage.textContent = "Error in speech recognition: " + event.error;
+                    videoStatus.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Error</span>';
+                    
+                    // Reset recording state
+                    isRecording = false;
+                    recordBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                    recordBtn.classList.remove('record');
+                };
+                
+                recognition.onend = function() {
+                    if (isRecording && !isAutoProceeding) {
+                        // Automatically restart recognition if still recording
+                        setTimeout(() => {
+                            if (isRecording) {
+                                recognition.start();
+                            }
+                        }, 300);
+                    }
+                };
+                
+                return recognition;
+            }
+            
+            // Start speech recognition
+            function startSpeechRecognition() {
+                if (recognition) {
+                    try {
+                        recognition.start();
+                        statusMessage.textContent = "Listening to your answer...";
+                        videoStatus.innerHTML = '<i class="fas fa-circle" style="color: #f72585;"></i><span>Recording</span>';
+                        nextBtn.disabled = true; 
+                        retryBtn.disabled = false;
+                    } catch (e) {
+                        alert("Recognition start error: " + e);
+                        statusMessage.textContent = "Error microphone. Please refresh the page.";
+                        videoStatus.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Error</span>';
+                    }
+                }
+            }
+            
+            // Stop speech recognition
+            function stopSpeechRecognition() {
+                 if (recognition) {
+                     recognition.stop();
+                     isRecording = false;
+                     recordBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                     recordBtn.classList.remove('record');
+                     videoStatus.innerHTML = '<i class="fas fa-check-circle"></i><span>Answer recorded</span>';
+                     clearTimeout(speechTimeout); // avoid duplicate calls
+                 }
+            }
+
+           
+            // Start camera
+            async function startCamera() {
+                try {
+                    setInterval(captureAndSendFrame, 500);
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { 
+                            width: { ideal: 1920 },
+                            height: { ideal: 1080 },
+                            facingMode: 'user' 
+                        }, 
+                        audio: false 
+                    });
+                    userCamera.srcObject = stream;  
+                    statusMessage.textContent = "Camera is active";
+                    videoStatus.innerHTML = '<i class="fas fa-check-circle"></i><span>Ready</span>';
+                } catch (err) {
+                    console.error("Camera error:", err);
+                    statusMessage.textContent = "Could not access camera. Continuing without video.";
+                    videoStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i><span>Camera error</span>';
+                }
+            }
+             
+            
+            // Start interview
+            startBtn.addEventListener('click', async function() {
+                if (!resumeUploaded || !jdUploaded) {
+                     alert("⚠️ Please upload your resume and JD before starting the interview.");
+                        return;
+                }
+                startRecording();
+                startBtn.disabled = true;
+
+                welcomeScreen.style.display = 'none';
+                loadingScreen.style.display = 'flex';
+
+                
+                initFaceDetection();
+                // Load voices
+                loadVoices();
+                
+                // Initialize recognition
+                initSpeechRecognition();
+                
+                // Start camera
+                await startCamera();
+
+                lockFullscreen();
+
+                setInterval(() => {
+                    if (interviewActive) verifyLiveFace();
+                }, 5000);
+
+                // Simulate loading
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    startInterviewTimer();
+                    fetchQuestionsFromAPI()
+                    askNextQuestion("Let's begin");
+                }, 2500);
+            });
+            
+            
+            // Ask question
+            function askQuestion(index) {
+                if (index >= questions.length) {
+                    // Interview completed
+                    completeInterview();
+                    return;
+                }
+                
+                // Update progress bars
+                progressBar.style.width = `${((index) / questions.length) * 100}%`;
+                questionProgress.style.width = '0%';
+                statusProgress.style.width = '0%';
+                
+                // Reset UI
+                statusMessage.textContent = "Preparing question...";
+                nextBtn.disabled = true;
+                retryBtn.disabled = true;
+                recordBtn.disabled = true;
+                
+                // Set question timer
+                timeLeft = questions[index].duration;
+                updateTimerDisplay();
+                
+                // Start question timer
+                startQuestionTimer();
+                
+                // Speak the question
+                speak(questions[index].question);
+            }
+            
+            // Update timer display
+            function updateTimerDisplay() {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                videoTimer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            // Start question timer
+            function startQuestionTimer() {
+                clearInterval(timerInterval);
+                const startTime = Date.now();
+                const totalDuration = questions[currentQuestion].duration * 1000;
+                
+                timerInterval = setInterval(() => {
+                    const elapsed = Date.now() - startTime;
+                    timeLeft = Math.max(0, questions[currentQuestion].duration - Math.floor(elapsed / 1000));
+                    updateTimerDisplay();
+                    
+                    // Update progress bars
+                    const progress = (elapsed / totalDuration) * 100;
+                    questionProgress.style.width = `${Math.min(100, progress)}%`;
+                    statusProgress.style.width = `${Math.min(100, progress)}%`;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        proceedToNextQuestion();
+                    }
+                }, 200);
+            }
+            
+            // Proceed to next question
+            function proceedToNextQuestion() {
+                isAutoProceeding = true;
+                stopSpeechRecognition();
+                currentQuestion++;
+                
+                // Show loading status between questions
+                statusMessage.textContent = "Preparing next question...";
+                statusProgress.style.width = '0%';
+                
+                setTimeout(() => {
+                    isAutoProceeding = false;
+                    askQuestion(currentQuestion);
+                }, 1500);
+            }
+                      
+            // Record button click handler
+            recordBtn.addEventListener('click', function() {
+                if (!isRecording) {
+                    // Start recording
+                    isRecording = true;
+                    recordBtn.innerHTML = '<i class="fas fa-stop"></i>';
+                    recordBtn.classList.add('record');
+                    startSpeechRecognition();
+                } else {
+                    // Stop recording
+                    stopSpeechRecognition();
+                }
+            });
+            
+            // Retry question
+            retryBtn.addEventListener('click', function() {
+                // Remove the last user message if exists
+                const userMessages = document.querySelectorAll('.user-message');
+                if (userMessages.length > 0) {
+                    userMessages[userMessages.length - 1].remove();
+                }
+                
+                timeLeft = questions[currentQuestion].duration;
+                updateTimerDisplay();
+                startQuestionTimer();
+                
+                // Reset recording
+                isRecording = true;
+                recordBtn.innerHTML = '<i class="fas fa-stop"></i>';
+                recordBtn.classList.add('record');
+                startSpeechRecognition();
+            });
+            
+            // Next question
+            nextBtn.addEventListener('click', function() {
+                proceedToNextQuestion();
+            });
+            
+            // Initialize
+            loadingScreen.style.display = 'none';
+        });
+    </script>
+    
+
+    <script>
+    let resumeText = "";
+    let conversation = "";
+
+async function uploadResume() {
+    const fileInput = document.getElementById('resume-input');
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert("Please select a resume file.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('resume', file);
+
+    try {
+        const response = await fetch('http://localhost:5000/upload_resume', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+        resumeText = data.resume_text || "";
+        resumeUploaded = true;
+
+        document.getElementById('resume-upload-status').innerText = "✅ Resume uploaded successfully!";
+    } catch (err) {
+        console.error("Resume upload failed", err);
+        alert("Failed to upload resume. Please try again.");
+    }
+}
+     
+     // Optional: Call to  interview
+    async function askNextQuestion(userResponse) {
+     if (!interviewActive) {
+        alert("Interview is over");
+        console.warn("Interview time is over. Blocking further communication.");
+        return;
+    }
+
+     if (userResponse.trim() !== "") {
+            // addMessage("Candidate", userResponse, false);
+            conversation += `\nCandidate: ${userResponse}`;
+        }
+
+        const response = await fetch('http://localhost:5000/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                resume_text: resumeText,
+                conversation: conversation,
+                user_response: userResponse
+            })
+        });
+
+    const data = await response.json();
+    console.log("Gemini response:", data)
+    
+    if (data.question) {
+        conversation += `\nCandidate: ${userResponse}\nInterviewer: ${data.question}`;
+        addMessage("Interviewer: " , data.question, true);
+        speak(data.question);
+    } else if (data.error) {
+        console.error("No question recieved", data.error);
+        alert("Gemini Error: " + data.error);
+    }
+}
+     </script>
+
+     <script>
+    function continueInterview() {
+        const answer = document.getElementById('answer').value;
+        askNextQuestion(answer);
+        document.getElementById('answer').value = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+    });
+</script>
+
+<script>
+    function addMessage(sender, text, isAI = true) {
+                 const messageDiv = document.createElement('div');
+                 messageDiv.className = `message ${isAI ? 'ai-message' : 'user-message'}`;
+             
+                 // Avatar
+                 const avatar = document.createElement('div');
+                 avatar.className = `avatar ${isAI ? 'ai-avatar' : 'user-avatar'}`;
+                 avatar.textContent = isAI ? '🤖' : 'C'; // N for Nirmalya AI, P for Person
+
+                // Message content container
+                 const contentDiv = document.createElement('div');
+                 contentDiv.className = 'message-content';
+             
+                 // Sender name (optional)
+                 const senderDiv = document.createElement('div');
+                 senderDiv.className = 'message-sender';
+                 senderDiv.textContent = sender || (isAI ? "Nirmalya AI" : "You");
+             
+                 // Actual text
+                 const textDiv = document.createElement('div');
+                 textDiv.className = 'message-text';
+                 textDiv.textContent = text;
+             
+                 // Assemble the message content
+                 contentDiv.appendChild(senderDiv);
+                 contentDiv.appendChild(textDiv);
+             
+                 // Order avatar + content depending on sender
+                 if (isAI) {
+                     messageDiv.appendChild(avatar);
+                     messageDiv.appendChild(contentDiv);
+                 } else {
+                     messageDiv.appendChild(contentDiv);
+                     messageDiv.appendChild(avatar);
+                 }
+                 const chatContainer = document.getElementById('chat-container');
+                 chatContainer.appendChild(messageDiv);
+                 chatContainer.scrollTop = chatContainer.scrollHeight;
+                           } 
+</script>
+
+<script>
+    // Speak text with AI voice
+    const synth = window.speechSynthesis;
+    let voices = [];
+    let aiVoice;
+    
+    function speak(text) {
+    if (synth.speaking) {
+        synth.cancel();
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    // Pick Indian/UK English voice if available
+    if (aiVoice) {
+        utterance.voice = aiVoice;
+        utterance.rate = 0.95;
+        utterance.pitch = 0.9;
+    }
+
+    // Show AI speaking status
+    aiSpeakingIndicator.style.display = 'flex';
+    videoStatus.innerHTML = '<i class="fas fa-robot"></i><span>AI is speaking</span>';
+
+    utterance.onend = function () {
+        // Hide speaking status
+        aiSpeakingIndicator.style.display = 'none';
+
+        if (!isAutoProceeding) {
+            videoStatus.innerHTML = '<i class="fas fa-microphone"></i><span>Ready to record</span>';
+            recordBtn.disabled = false;
+        }
+    };
+
+    synth.speak(utterance);
+}
+
+            
+</script>
+
+<script>
+    const aiSpeakingIndicator = document.getElementById('ai-speaking');
+    const videoStatus = document.getElementById('video-status');
+
+</script>
+
+<script>let interviewTimer;
+let totalTimeLeft = 30*60; // 30 minutes in seconds
+let interviewActive = true; // Flag to allow/block API after timeout
+
+function startInterviewTimer() { 
+    const timerDisplay = document.getElementById('video-timer'); // already in your UI
+
+    interviewTimer = setInterval(() => {
+        if (totalTimeLeft <= 0) {
+            alert("⏰ Interview time is over.");
+
+            document.getElementById('answer').disabled = true;
+            nextBtn.disabled = true;
+            retryBtn.disabled = true;
+            clearInterval(interviewTimer);
+            interviewActive = false;
+
+            stopSpeechRecognition();
+            
+            completeInterview(); // clean up UI and disable everything
+
+            return;
+        }
+
+        const minutes = Math.floor(totalTimeLeft / 60);
+        const seconds = totalTimeLeft % 60;
+        timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+        totalTimeLeft--;
+    }, 1000);
+}
+
+function stopSpeechRecognition() {
+    if (recognition) {
+        recognition.stop();
+        isRecording = false;
+        recordBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+        recordBtn.classList.remove('record');
+        videoStatus.innerHTML = '<i class="fas fa-check-circle"></i><span>Answer recorded</span>';
+        clearTimeout(speechTimeout);
+    }
+}
+let isAutoProceeding = false;
+</script>
+ <script>let faceMesh;
+let faceCamera;
+
+async function initFaceDetection() {
+    faceMesh = new FaceMesh({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+    });
+
+    faceMesh.setOptions({
+        maxNumFaces: 1,
+        refineLandmarks: true,
+        minDetectionConfidence: 0.5,
+        minTrackingConfidence: 0.5
+    });
+
+    faceMesh.onResults(onFaceResults);
+
+    const videoElement = document.getElementById('user-camera');
+
+    faceCamera = new Camera(videoElement, {
+        onFrame: async () => {
+            await faceMesh.send({ image: videoElement });
+        },
+        width: 640,
+        height: 480
+    });
+
+    faceCamera.start();
+}
+</script>
+<script>
+let lastAlertTime = 0;
+let lookAwayCount = 0;
+
+let lastFaceWarning = 0;
+let multipleFaceCount = 0;
+
+function onFaceResults(results) {
+    if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) return;
+    if (!interviewActive) return;
+
+    const numberOfFaces = results.multiFaceLandmarks.length;
+
+    // --- Multiple Person Detection ---
+    if (numberOfFaces > 1) {
+        const now = Date.now();
+        if (now - lastFaceWarning > 4000) {
+            multipleFaceCount++;
+            lastFaceWarning = now;
+
+            console.warn("⚠️ Multiple faces detected", multipleFaceCount);
+
+            if (multipleFaceCount >= 3) {
+                alert("❌ Interview terminated due to repeated presence of multiple people.");
+                interviewActive = false;
+                clearInterval(interviewTimer);
+                stopSpeechRecognition();
+                completeInterview();
+                if (faceCamera) faceCamera.stop();
+                return;
+            }
+        }
+    } 
+    // --- Process first detected face for look-away detection ---
+    const landmarks = results.multiFaceLandmarks[0];
+    highlightFaceBox(landmarks);
+
+    const nose = landmarks[1];
+    const leftEye = landmarks[33];
+    const rightEye = landmarks[263];
+
+    const xDiff = rightEye.x - leftEye.x;
+    const noseCenterOffset = nose.x - (leftEye.x + xDiff / 2);
+    const threshold = 0.04;
+    const now = Date.now();
+
+    if (Math.abs(noseCenterOffset) > threshold && now - lastAlertTime > 4000) {
+        lookAwayCount++;
+        lastAlertTime = now;
+
+        // alert(`⚠️ You looked away from the screen ${lookAwayCount} / 4 times. Please focus on the interview.`);
+        const cameraWarning = document.getElementById("camera-warning");
+        cameraWarning.style.display = "block";
+        setTimeout(() => {
+            cameraWarning.style.display = "none";
+        }, 3000);
+        console.log("Looked away:", lookAwayCount);
+
+        if (lookAwayCount > 3) {
+            alert("⚠️ You have reached the limit of 4. Interview will be terminated.");
+            interviewActive = false;
+            clearInterval(interviewTimer);
+            stopSpeechRecognition();
+            completeInterview();
+            if (faceCamera) faceCamera.stop();
+        }
+    }
+}
+
+
+</script>
+
+<script>
+    // Complete interview
+            function completeInterview() {
+                stopRecording();
+                stopSpeechRecognition(); 
+                addMessage("Interviewer:", "Thank you for completing the interview . Your responses have been recorded and will be reviewed by our team. We'll get back to you soon!", true);
+                statusMessage.textContent = "Interview completed successfully";
+                videoTimer.style.display = 'none';
+                nextBtn.style.display = 'none';
+                retryBtn.style.display = 'none';
+                recordBtn.style.display = 'none';
+                progressBar.style.width = '100%';
+                questionProgress.style.width = '100%';
+                statusProgress.style.width = '100%';
+                videoStatus.innerHTML = '<i class="fas fa-check-circle"></i><span>Interview completed</span>';
+                startBtn.disabled = true;
+                recordBtn.disabled = true;
+                nextBtn.disabled = true;
+                retryBtn.disabled = true;
+                document.getElementById("answer").disabled = true;
+                
+                // Stop camera
+                if (userCamera.srcObject) {
+                    userCamera.srcObject.getTracks().forEach(track => track.stop());
+                }
+            }
+</script>
+
+<script>
+    // Initialize overlay canvas
+    const overlayCanvas = document.getElementById('face-overlay');
+    const overlayCtx = overlayCanvas.getContext('2d');
+
+    userCamera.addEventListener('loadeddata', () => {
+        overlayCanvas.width = userCamera.videoWidth;
+        overlayCanvas.height = userCamera.videoHeight;
+    });
+</script>
+
+<script>
+    const importantPoints = [
+  landmarks[1],   // Nose tip (center)
+  landmarks[33],  // Left eye
+  landmarks[263], // Right eye
+  landmarks[13],  // Mouth center
+  landmarks[168], // Forehead between eyes
+];
+    function highlightFaceBox(landmarks) {
+    overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+    const importantPoints = [
+        landmarks[1], landmarks[33], landmarks[263],
+        landmarks[13], landmarks[168]
+    ];
+
+    const xs = importantPoints.map(pt => pt.x);
+    const ys = importantPoints.map(pt => pt.y);
+
+    let minX = Math.min(...xs) * overlayCanvas.width;
+    let maxX = Math.max(...xs) * overlayCanvas.width;
+    let minY = Math.min(...ys) * overlayCanvas.height;
+    let maxY = Math.max(...ys) * overlayCanvas.height;
+
+    const paddingX = (maxX - minX) * 0.9;  // More padding to cover full face comfortably
+    const paddingY = (maxY - minY) * 2.0;  // Vertical padding
+
+    minX = Math.max(0, minX - paddingX);
+    maxX = Math.min(overlayCanvas.width, maxX + paddingX);
+    minY = Math.max(0, minY - paddingY);
+    maxY = Math.min(overlayCanvas.height, maxY + paddingY);
+
+    overlayCtx.strokeStyle = 'lightblue';
+    overlayCtx.lineWidth = 2;
+    overlayCtx.strokeRect(minX, minY, maxX - minX, maxY - minY);
+}
+</script>
+
+<script>
+async function captureAndSendFrame() {
+    const canvas = document.createElement('canvas');
+    canvas.width = userCamera.videoWidth;
+    canvas.height = userCamera.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(userCamera, 0, 0, canvas.width, canvas.height);
+
+    const dataURL = canvas.toDataURL('image/jpeg');
+    const base64Frame = dataURL.split(',')[1];
+
+    try {
+        const response = await fetch('http://localhost:5001/analyze_frame', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ frame: base64Frame })
+    });
+        if (!response.ok) {
+            console.error("Backend error: ", response.status);
+            return;
+        }
+
+        const data = await response.json();
+        handleFaceDetectionResult(data);
+    } catch (err) {
+        console.error("Error during fetch:", err);
+    }
+}
+
+let noFaceTimer = null;
+let noFaceStartTime = null;
+let faceMissingWarningShown = false;
+
+function handleFaceDetectionResult(data) {
+    if (!interviewActive) return;
+
+    console.log("Face detection results:", data);
+
+    const now = Date.now();
+
+    // 🟡 Handle no face detected (privacy shutter)
+    if (data.faces === 0) {
+        if (!noFaceStartTime) {
+            noFaceStartTime = now;
+
+            // Show warning banner
+            if (!faceMissingWarningShown) {
+                const noFaceWarning = document.getElementById("no-face-warning");
+                noFaceWarning.style.display = "block";
+                noFaceWarning.textContent = "⚠️ No face detected. Please open your webcam or remove shutter. Interview will terminate in 1 minute.";
+                faceMissingWarningShown = true;
+            }
+
+            // Start 60-second timer to terminate
+            noFaceTimer = setTimeout(() => {
+                alert("❌ Interview terminated. No face detected for over 1 minute.");
+                interviewActive = false;
+                stopSpeechRecognition();
+                clearInterval(interviewTimer);
+                completeInterview();
+                if (faceCamera) faceCamera.stop();
+            }, 60000);
+        }
+    } 
+    else {
+        // ✅ Face reappeared — clear no-face timer
+        if (noFaceTimer) clearTimeout(noFaceTimer);
+        noFaceStartTime = null;
+
+        const noFaceWarning = document.getElementById("no-face-warning");
+        noFaceWarning.style.display = "none";
+        faceMissingWarningShown = false;
+    }
+
+    // 🔴 Handle multiple faces
+    if (data.faces > 1) {
+        if (now - lastFaceWarning > 4000) {
+            multipleFaceCount++;
+            lastFaceWarning = now;
+
+            const faceWarning = document.getElementById("face-warning");
+            const remaining = 3 - multipleFaceCount;
+
+            faceWarning.textContent = `⚠️ Multiple faces detected! Only you should be in the frame. ${remaining} ${remaining === 1 ? 'chance' : 'chances'} left.`;
+            faceWarning.style.display = "block";
+
+            setTimeout(() => {
+                faceWarning.style.display = "none";
+            }, 3000);
+
+            console.warn(`⚠️ Multiple faces detected (${multipleFaceCount}/3)`);
+
+            if (multipleFaceCount >= 3) {
+                alert("❌ Interview terminated due to multiple people present.");
+                interviewActive = false;
+                clearInterval(interviewTimer);
+                stopSpeechRecognition();
+                completeInterview();
+                if (faceCamera) faceCamera.stop();
+            }
+        }
+    }
+}
+
+// Call this after camera starts
+setInterval(captureAndSendFrame, 5000);
+
+</script>
+
+<script>
+    const userCamera = document.getElementById("user-camera");
+</script>
+
+<script>
+    let screenStream;
+    let cameraStream;
+    let combinedStream;
+    let mediaRecorder;
+    let recordedChunks = [];
+    
+    // Start Recording
+    async function startRecording() {
+        // Get screen stream
+        screenStream = await navigator.mediaDevices.getDisplayMedia({
+            video: { mediaSource: "screen" },
+            audio: true
+        });
+    
+        // Get camera stream
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: true
+        });
+    
+        // Combine both streams (screen + camera)
+        const combinedTracks = [
+            ...screenStream.getVideoTracks(),
+            ...cameraStream.getVideoTracks()
+        ];
+        combinedStream = new MediaStream(combinedTracks);
+    
+        mediaRecorder = new MediaRecorder(combinedStream, {
+            mimeType: 'video/webm;codecs=vp9'
+        });
+    
+        mediaRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) {
+                recordedChunks.push(e.data);
+            }
+        };
+    
+        mediaRecorder.start();
+        console.log("Recording started");
+}
+
+function stopRecording() {
+      mediaRecorder.stop();
+    mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'interview_recording.webm';
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+}
+
+</script>
+
+<script>
+    let jobDescriptionText = "";
+
+    async function uploadJobDescription() {
+        const fileInput = document.getElementById('job-description-input');
+        const file = fileInput.files[0];
+         if (!file) {
+        alert("Please select a JD file.");
+        return;
+    }
+        const formData = new FormData();
+        formData.append('job_description', file);
+    
+        const response = await fetch('http://localhost:5000/upload_job_description', {
+            method: 'POST',
+            body: formData
+        });
+    
+        const data = await response.json();
+        jobDescriptionText = data.job_description_text || "";
+        jdUploaded = true;
+
+        document.getElementById('jd-upload-status').innerText = "✅ Job Description uploaded successfully!";
+    }
+
+</script>
+
+<script>
+     let resumeUploaded = false;
+        let jdUploaded = false;
+</script>
+
+<script>
+async function verifyLiveFace() {
+    if (!interviewActive) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = userCamera.videoWidth;
+    canvas.height = userCamera.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(userCamera, 0, 0, canvas.width, canvas.height);
+
+    const dataURL = canvas.toDataURL('image/jpeg');
+    const base64Frame = dataURL.split(',')[1];
+
+    try {
+        const response = await fetch('http://localhost:5002/verify_live_face', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ frame: base64Frame })
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'unauthorized') {
+            alert("❌ Face not recognized. Interview will now terminate.");
+            interviewActive = false;
+            clearInterval(interviewTimer);
+            stopSpeechRecognition();
+            completeInterview();
+            if (faceCamera) faceCamera.stop();
+        }
+
+    } catch (err) {
+        console.error("Face verification error:", err);
+    }
+}
+</script>
+
+<script>
+let tabSwitchCount = 0;
+let tabSwitchLimit = 3;
+let lastTabSwitchTime = 0;
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (Notification.permission !== "granted") {
+        Notification.requestPermission().then(permission => {
+            console.log("Notification permission:", permission);
+        });
+    }
+});
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && interviewActive) {
+        document.body.style.filter = "blur(10px)";
+        const now = Date.now();
+
+        if (now - lastTabSwitchTime > 2000) {
+            tabSwitchCount++;
+            lastTabSwitchTime = now;
+
+            // ✅ Show Windows notification
+            if (Notification.permission === "granted") {
+                new Notification("⚠️ AI Interview Alert", {
+                    body: `You switched tabs (${tabSwitchCount}/${tabSwitchLimit}).`,
+                    icon: "https://cdn-icons-png.flaticon.com/512/1828/1828843.png"
+                });
+            }
+
+            alert(`⚠️ You switched tabs ${tabSwitchCount}/${tabSwitchLimit}. Please stay focused.`);
+
+            if (tabSwitchCount >= tabSwitchLimit) {
+                alert("❌ Too many tab switches. Interview terminated.");
+                interviewActive = false;
+                stopSpeechRecognition();
+                clearInterval(interviewTimer);
+                completeInterview();
+                if (faceCamera) faceCamera.stop();
+            }
+        }
+    } else {
+        setTimeout(() => {
+            document.body.style.filter = "none";
+        }, 300);
+    }
+});
+</script>
+
+<script>
+// Request fullscreen
+function lockFullscreen() {
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+        el.requestFullscreen();
+    } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+    } else if (el.msRequestFullscreen) {
+        el.msRequestFullscreen();
+    } else if (el.mozRequestFullScreen) {
+        el.mozRequestFullScreen();
+    }
+}
+
+// Detect fullscreen exit (all browser variants)
+function isNotFullscreen() {
+    return !document.fullscreenElement &&
+           !document.webkitFullscreenElement &&
+           !document.mozFullScreenElement &&
+           !document.msFullscreenElement;
+}
+
+// Handle fullscreen exit
+function handleExitFullscreen() {
+    if (isNotFullscreen() && interviewActive) {
+        alert("❌ You exited fullscreen. Interview terminated.");
+        interviewActive = false;
+        stopSpeechRecognition();
+        clearInterval(interviewTimer);
+        completeInterview();
+        if (typeof faceCamera !== "undefined" && faceCamera) faceCamera.stop();
+    }
+}
+
+document.addEventListener('fullscreenchange', handleExitFullscreen);
+document.addEventListener('webkitfullscreenchange', handleExitFullscreen);
+document.addEventListener('mozfullscreenchange', handleExitFullscreen);
+document.addEventListener('msfullscreenchange', handleExitFullscreen);
+</script>
+
+</body></html>
