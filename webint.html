@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nirmalya AI - Video Interview</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="custom.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <!-- <div class="logo-icon">
+                    <i class="fas fa-robot"></i>
+                </div> -->
+                <div class="logo-text"><img src="https://media.licdn.com/dms/image/v2/D4D0BAQHbtLcbRz0tuw/company-logo_200_200/company-logo_200_200/0/1697125607509?e=2147483647&v=beta&t=VuWkerBB7ldPKM_AiPYE8OxEupyriIcWxhQF_nzocnc" alt="Nirmalya AI Logo" style="width: 50px;"></div>
+            </div>
+            <div class="interview-info">
+                <div class="interview-title">Pre-screening Interview</div>
+                <div class="interview-position">Hiring Manager</div>
+            </div>
+        </header>
+
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Chat Section -->
+            <section class="chat-section">
+                <div class="progress-container">
+                    <div class="progress-bar" id="interview-progress"></div>
+                </div>
+                
+                <div class="chat-container" id="chat-container">
+                    <!-- Messages will appear here -->
+                </div>
+                
+                <!-- AI Speaking Indicator (will be shown when AI is speaking) --> 
+                <div class="ai-speaking" id="ai-speaking" style="display: none;">
+                    <i class="fas fa-robot"></i>
+                    <span>AI is speaking</span>
+                </div>
+            </section>
+            
+            <!-- Video Section -->
+                <div class="video-container" id="video-container">
+                    <video id="user-camera" autoplay muted playsinline></video>
+                    <div class="video-timer" id="video-timer">00:00</div>
+                    <canvas id="face-overlay" style="position:absolute; top:0; left:0; z-index:10;"></canvas>
+                    <div class="video-status" id="video-status">
+                        <i class="fas fa-microphone"></i>
+                        <span>Ready</span>
+                    </div>
+                </div>
+                
+                <div class="video-controls">
+                    <button id="mic-btn" class="mic-btn" title="Toggle Microphone" style="display: none;">
+                       <i class="fas fa-microphone-slash"></i>
+                     </button>
+                </div>
+
+        </div>
+
+        <div class="video-container" id="video-container"></div>
+
+        <div id="camera-warning" style="display:none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: red; color: white; padding: 10px 20px; font-weight: bold; z-index: 9999; border-radius: 6px;">
+            ⚠️ Please look at the camera!
+        </div>
+
+        <div id="face-warning" style="display:none; position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: darkred; color: white; padding: 10px 20px; font-weight: bold; z-index: 9999; border-radius: 6px;">
+            ⚠️ Multiple faces detected!
+        </div>
+
+        <div id="no-face-warning" style="display:none; position: fixed; top: 100px; left: 50%; transform: translateX(-50%); background: orange; color: black; padding: 10px 20px; font-weight: bold; z-index: 9999; border-radius: 6px;">
+            ⚠️ No face detected.
+        </div>
+
+        <div id="auth-face-warning" style="display:none; position: fixed; top: 100px; left: 50%; transform: translateX(-50%); background: rgb(255, 0, 0); color: black; padding: 10px 20px; font-weight: bold; z-index: 9999; border-radius: 6px;"></div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-message" id="status-message">
+                Preparing the interview...
+            </div>
+            <div class="question-progress">
+                <div class="question-progress-bar" id="status-progress"></div>
+            </div>
+        </div>
+        
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcome-screen">
+            
+                 <!-- Resume Upload -->
+         <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 9px;">
+             <label for="resume-input" style="width: 160px;">Upload Resume:</label>
+             <input type="file" id="resume-input" accept=".pdf,.docx,.txt" style="width: 220px;" />
+             <button id="upload-resume" style="padding: 0.025px 20px;">Upload</button>
+         </div>
+         <div id="resume-upload-status" style="color: green;"></div>
+
+          <!-- Job Description Upload -->
+    <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 9px;">
+    <label for="job-description-input" style="width: 160px;">Upload JD:</label>
+    <input type="file" id="job-description-input" accept=".pdf,.docx,.txt" style="width: 220px;" />
+    <button id="upload-jd" style="padding: 0.025px 20px;">Upload</button>
+    </div>
+        <div id="jd-upload-status" style="color: green;"></div>
+
+         <!-- Custom JavaScript -->
+         <script src="custombackup.js" defer></script>
+         
+            <div class="welcome-content">
+                <div class="welcome-icon">
+                    <i class="fas fa-video"></i>
+                </div>
+                <h1 class="welcome-title">AI-Powered Video Interview</h1>
+                <p class="welcome-subtitle">
+                    You're about to begin a unique AI-powered video interview.
+                    This interview will help us understand your experience and skills better.
+                </p>
+                
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <div class="checklist-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="checklist-text">
+                            <strong>Use a desktop or laptop</strong> - Mobile devices are not recommended for best experience
+                        </div>
+                    </div>
+                    <div class="checklist-item">
+                        <div class="checklist-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="checklist-text">
+                            <strong>Find a quiet space</strong> - Minimize background noise and distractions
+                        </div>
+                    </div>
+                    <div class="checklist-item">
+                        <div class="checklist-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="checklist-text">
+                            <strong>Enable microphone and camera</strong> - We'll need access to record your responses
+                        </div>
+                    </div>
+                    <div class="checklist-item">
+                        <div class="checklist-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="checklist-text">
+                            <strong>Answer naturally</strong> - Be yourself and answer as you would in a real interview
+                        </div>
+                    </div>
+
+                     <div class="checklist-item">
+                        <div class="checklist-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="checklist-text">
+                            <strong>Use Headphones</strong> - To avoid audio feedback, we recommend using headphones during the interview.
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn-start" id="start-interview" disabled style="opacity: 0.5; cursor: not-allowed;">
+                    <i class="fas fa-play"></i> Begin Interview
+                </button>
+            </div>
+        </div>
+        
+        <!-- Loading Screen -->
+        <div class="loading-screen" id="loading-screen">
+            <div class="spinner-border spinner" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h3 class="loading-text">Setting up your interview</h3>
+            <p class="loading-subtext">
+                Please wait while we connect you to Nirmalya AI and prepare the interview environment...
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <div id="fullscreen-warning" style="display:none; position:fixed; bottom:20px; left:20px; background:#ffcc00; padding:10px; border-radius:5px; z-index:999;">
+    ⚠️ You left fullscreen. Click below to resume.<br>
+    <button id="reenter-fullscreen-btn">Re-enter Fullscreen</button>
+</div>
+   
+
+</body></html>

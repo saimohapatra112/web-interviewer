@@ -62,7 +62,7 @@ def ask():
     full_history = f"{conversation}\nCandidate: {user_response}"
 
     prompt = f"""
-You are an AI Interviewer. Conduct an interview based on the following details.
+You are Nirmalya AI Interviewer. Conduct an interview based on the following details.
 
 Job Description:
 {uploaded_job_description_text}
@@ -73,11 +73,11 @@ Candidate Resume:
 Conversation so far:
 {full_history}
 
-Ask the next relevant interview question that tests the candidate’s skills matching the job description. Make sure to focus on missing or weaker areas too. Don't repeat previous questions.
+Ask the next relevant interview question that tests the candidate’s skills matching the job description.
 
-You are running on a web server, behave like an interviewer and ask the next question in a conversational manner. Do not include any system prompts or instructions in your response.
+You are running on a web server, behave like an interviewer and ask the next question in a conversational manner. 
 
-No need to write Question: or anything, just provide the question text directly. also introduce yourself as Nirmalya AI.
+No need to write Question: or anything, just provide the question text directly.
 """
 
     try:

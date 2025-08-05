@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+</div>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: white;
+      margin: 0;
+      padding: 0;
+      color: #1e1e24;
+    }
+    .top-bar {
+      background: linear-gradient(135deg, #f1f1f1, #6a00f4);
+      padding: 0.75rem 2rem;
+      font-weight: 700;
+      font-size: 1rem;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      left: 0;
+      height: 20px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      overflow: hidden;
+      color: #ffffff;
+    }
+    .top-bar::before {
+      content: "Nirmalya Labs";
+      color: rgb(0, 0, 0);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .container {
+      margin-top: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 80px);
+    }
+    .test-container {
+      text-align: center;
+      padding: 2rem;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+      max-width: 500px;
+      width: 90%;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    .hidden {
+      display: none;
+    }
+    h2 {
+      color: #3f37c9;
+      margin-bottom: 1rem;
+    }
+    .status {
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .pass {
+      background-color: #d1f7e2;
+      color: #155724;
+    }
+    .fail {
+      background-color: #fde0e0;
+      color: #721c24;
+    }
+    button {
+      margin-top: 1.5rem;
+      padding: 0.75rem 1.5rem;
+      background: linear-gradient(135deg, #bf05ff, #6a00f4);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-right: 1rem;
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(106, 0, 244, 0.2);
+    }
+    button:disabled {
+      background: #ccc;
+      transform: none;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    #videoPreviewSmall {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 200px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f8f8ff, #e0e0ff);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      padding: 6px;
+      z-index: 1001;
+    }
+    .voice-indicator {
+      background: #e8f5e8;
+      border: 2px solid #4caf50;
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+      color: #2e7d32;
+      font-weight: 600;
+      animation: pulse 2s infinite;
+    }
+    .success-button {
+      background: linear-gradient(135deg, #4caf50, #45a049) !important;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0% { background-color: #e8f5e8; }
+      50% { background-color: #c8e6c9; }
+      100% { background-color: #e8f5e8; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar"></div>
+
+  <div class="container">
+    <div class="test-container" id="testContainer">
+      <h1><img src="https://media.licdn.com/dms/image/v2/D4D0BAQHbtLcbRz0tuw/company-logo_200_200/company-logo_200_200/0/1697125607509?e=2147483647&v=beta&t=VuWkerBB7ldPKM_AiPYE8OxEupyriIcWxhQF_nzocnc" alt="Nirmalya AI Logo" style="width: 50px;"></h1>
+      <h2>Device Check Results</h2>
+      <div id="internetStatus" class="status">Checking internet connection...</div>
+      <div id="cameraStatus" class="status">Checking camera...</div>
+      <div id="micStatus" class="status">Checking microphone...</div>
+      <div id="voiceMessage" class="voice-indicator hidden">🎤 Playing voice message...</div>
+      
+      <button onclick="runChecks()">Run Checks Again</button>
+      <button id="proceedBtn" onclick="proceedToNext()" disabled>Proceed</button>
+    </div>
+    
+    <video id="videoPreviewSmall" autoplay muted></video>
+  </div>
+
+  <script>
+    let internetPass = false;
+    let cameraPass = false;
+    let micPass = false;
+
+    function updateStatus(id, status, isPass) {
+      const el = document.getElementById(id);
+      el.textContent = `${status}`;
+      el.className = 'status ' + (isPass ? 'pass' : 'fail');
+    }
+
+    function checkAllTestsPass() {
+      if (internetPass && cameraPass && micPass) {
+        playVoiceMessage();
+        return true;
+      }
+      return false;
+    }
+
+    function playVoiceMessage() {
+      // Check if browser supports speech synthesis
+      if ('speechSynthesis' in window) {
+        const voiceIndicator = document.getElementById('voiceMessage');
+        const proceedBtn = document.getElementById('proceedBtn');
+        
+        // Show voice indicator
+        voiceIndicator.classList.remove('hidden');
+        
+        // Create speech synthesis utterance
+        const utterance = new SpeechSynthesisUtterance("You are ready for the interview. Please begin.");
+        
+        // Configure voice settings
+        utterance.rate = 0.9; // Slightly slower for clarity
+        utterance.pitch = 1.0;
+        utterance.volume = 0.8;
+        
+        // Set up event handlers
+        utterance.onstart = function() {
+          console.log('Voice message started');
+        };
+        
+        utterance.onend = function() {
+          console.log('Voice message ended');
+          // Hide voice indicator and enable proceed button
+          setTimeout(() => {
+            voiceIndicator.classList.add('hidden');
+            proceedBtn.disabled = false;
+            proceedBtn.classList.add('success-button');
+            proceedBtn.textContent = 'Proceed';
+          }, 500);
+        };
+        
+        utterance.onerror = function(event) {
+          console.error('Speech synthesis error:', event.error);
+          // Still enable the button if speech fails
+          voiceIndicator.classList.add('hidden');
+          proceedBtn.disabled = false;
+          proceedBtn.classList.add('success-button');
+          proceedBtn.textContent = 'Begin Interview';
+        };
+        
+        // Try to get a female voice if available
+        const voices = speechSynthesis.getVoices();
+        const femaleVoice = voices.find(voice => 
+          voice.name.toLowerCase().includes('female') || 
+          voice.name.toLowerCase().includes('woman') ||
+          voice.name.toLowerCase().includes('samantha') ||
+          voice.name.toLowerCase().includes('karen')
+        );
+        
+        if (femaleVoice) {
+          utterance.voice = femaleVoice;
+        }
+        
+        // Speak the message
+        speechSynthesis.speak(utterance);
+      } else {
+        // Fallback if speech synthesis is not supported
+        const proceedBtn = document.getElementById('proceedBtn');
+        proceedBtn.disabled = false;
+        proceedBtn.classList.add('success-button');
+        proceedBtn.textContent = 'Begin Interview';
+      }
+    }
+
+    async function checkInternet() {
+      const online = navigator.onLine;
+      internetPass = online;
+      updateStatus('internetStatus', online ? 'Internet is connected ✅' : 'Internet is offline ❌', online);
+      checkAllTestsPass();
+    }
+
+    async function checkCameraAndMic() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        cameraPass = true;
+        micPass = true;
+        updateStatus('cameraStatus', 'Camera access granted ✅', true);
+        updateStatus('micStatus', 'Microphone access granted ✅', true);
+
+        document.getElementById('videoPreviewSmall').srcObject = stream;
+        checkAllTestsPass();
+      } catch (error) {
+        cameraPass = false;
+        micPass = false;
+        updateStatus('cameraStatus', 'Camera access denied ❌', false);
+        updateStatus('micStatus', 'Microphone access denied ❌', false);
+      }
+    }
+
+    function runChecks() {
+      // Reset button state
+      const proceedBtn = document.getElementById('proceedBtn');
+      proceedBtn.disabled = true;
+      proceedBtn.classList.remove('success-button');
+      proceedBtn.textContent = 'Proceed';
+      
+      // Reset pass states
+      internetPass = false;
+      cameraPass = false;
+      micPass = false;
+      
+      // Hide voice indicator
+      document.getElementById('voiceMessage').classList.add('hidden');
+      
+      checkInternet();
+      checkCameraAndMic();
+    }
+
+    function proceedToNext() {
+      window.location.href = 'webint.html';
+    }
+
+    // Initialize the page by running checks automatically
+    window.onload = function() {
+      // Load voices when page starts
+      if ('speechSynthesis' in window) {
+        // Trigger voices loading
+        speechSynthesis.getVoices();
+        // Some browsers require this event to load voices
+        speechSynthesis.onvoiceschanged = function() {
+          console.log('Voices loaded:', speechSynthesis.getVoices().length);
+        };
+      }
+      
+      // Auto-run checks when page loads
+      runChecks();
+    };
+  </script>
+
+  <script>
+    function lockFullscreen() {
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+        el.requestFullscreen().catch(err => {
+            console.warn("Fullscreen failed:", err);
+        });
+    } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+    } else if (el.msRequestFullscreen) {
+        el.msRequestFullscreen();
+    } else if (el.mozRequestFullScreen) {
+        el.mozRequestFullScreen();
+    }
+}
+  </script>
+</body>
+</html>
