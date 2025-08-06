@@ -983,7 +983,7 @@ document.addEventListener('visibilitychange', () => {
                 });
             }
 
-            alert(`⚠️ You switched tabs ${tabSwitchCount}/${tabSwitchLimit}. Please stay focused.`);
+            alert(`⚠️ You switched tabs. Please stay focused.`);
 
             if (tabSwitchCount >= tabSwitchLimit) {
                 alert("❌ Too many tab switches. Interview terminated.");
