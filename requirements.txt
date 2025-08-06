@@ -1,0 +1,11 @@
+flask
+flask-cors
+face_recognition
+numpy
+psycopg2
+Pillow
+opencv-python
+PyMuPDF
+python-docx
+mediapipe
+google-generativeai
