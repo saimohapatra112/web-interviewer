@@ -7,6 +7,12 @@ let userCamera;
 let statusMessage;
 let fullscreenExitCount = 0;
 const fullscreenExitLimit = 6;
+let mediaRecorder;
+let screenStream;
+let cameraStream;
+let combinedStream;
+let recordedChunks = [];
+
 
 
 // 🔼 MOVE THESE UP HERE
@@ -22,6 +28,7 @@ let lookAwayCount = 0;
 let lastFaceWarning = 0;
 let multipleFaceCount = 0;
 let recordBtn;
+const micBtn = document.getElementById('mic-btn');
     document.addEventListener('DOMContentLoaded', function() {
         const startBtn = document.getElementById('start-interview');
 
@@ -34,7 +41,7 @@ let recordBtn;
         }
 
         // Floating mic button logic (manual toggle only, no auto listen)
-        const micBtn = document.getElementById('mic-btn');
+        // const micBtn = document.getElementById('mic-btn');
         let micActive = false;
         if (micBtn) {
             micBtn.addEventListener('click', function() {
@@ -540,6 +547,9 @@ function startInterviewTimer() {
 }
 
 function stopSpeechRecognition() {
+    micBtn.disabled = true;
+    micBtn.style.opacity = '0.5';
+    micBtn.style.cursor = 'not-allowed';
     if (recognition) {
         recognition.stop();
         isRecording = false;
@@ -818,55 +828,80 @@ function handleFaceDetectionResult(data) {
 // Call this after camera starts
 setInterval(captureAndSendFrame, 5000);
 
-    
-    let recordedChunks = [];
-    
-    // Start Recording
-    async function startRecording() {
-        // Get screen stream
-        screenStream = await navigator.mediaDevices.getDisplayMedia({
-            video: { mediaSource: "screen" },
-            audio: true
-        });
-    
-        // Get camera stream
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: true
-        });
-    
-        // Combine both streams (screen + camera)
-        const combinedTracks = [
-            ...screenStream.getVideoTracks(),
-            ...cameraStream.getVideoTracks()
-        ];
-        combinedStream = new MediaStream(combinedTracks);
-    
-        mediaRecorder = new MediaRecorder(combinedStream, {
-            mimeType: 'video/webm;codecs=vp9'
-        });
-    
-        mediaRecorder.ondataavailable = (e) => {
-            if (e.data.size > 0) {
-                recordedChunks.push(e.data);
-            }
-        };
-    
-        mediaRecorder.start();
-        console.log("Recording started");
+
+// Call this after camera starts
+setInterval(captureAndSendFrame, 5000);
+
+// Start Recording
+async function startRecording() {
+    // Get screen stream
+    screenStream = await navigator.mediaDevices.getDisplayMedia({
+        video: { mediaSource: "screen" },
+        audio: true
+    });
+
+    // Get camera stream
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true
+    });
+
+    // Combine both streams (screen + camera)
+    const audioTracks = [
+        ...screenStream.getAudioTracks(),
+        ...cameraStream.getAudioTracks()
+    ];
+
+    const videoTracks = [
+        ...screenStream.getVideoTracks(),
+        ...cameraStream.getVideoTracks()
+    ];
+
+    const combinedTracks = [...videoTracks, ...audioTracks];
+
+    combinedStream = new MediaStream(combinedTracks);
+
+    mediaRecorder = new MediaRecorder(combinedStream, {
+        mimeType: 'video/webm;codecs=vp9'
+    });
+
+    mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+            recordedChunks.push(e.data);
+        }
+    };
+
+    mediaRecorder.start();
+    console.log("Recording started");
 }
 
 function stopRecording() {
-      mediaRecorder.stop();
-    mediaRecorder.onstop = () => {
-        const blob = new Blob(recordedChunks, { type: 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'interview_recording.webm';
-        a.click();
-        URL.revokeObjectURL(url);
-    };
+     if (!mediaRecorder) {
+        console.warn("MediaRecorder not initialized.");
+        return;
+    }
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.onstop = () => {
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'interview_recording.webm';
+            a.click();
+            URL.revokeObjectURL(url);
+            recordedChunks = [];
+
+            // Stop all tracks from recording
+            if (screenStream) {
+                screenStream.getTracks().forEach(track => track.stop());
+            }
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+            }
+        };
+        mediaRecorder.stop();
+        console.log("Recording stopped");
+    }
 }
 
     let jobDescriptionText = "";
@@ -987,10 +1022,10 @@ document.addEventListener('visibilitychange', () => {
 
             if (tabSwitchCount >= tabSwitchLimit) {
                 alert("❌ Too many tab switches. Interview terminated.");
+                completeInterview();
                 interviewActive = false;
                 stopSpeechRecognition();
                 clearInterval(interviewTimer);
-                completeInterview();
                 if (faceCamera) faceCamera.stop();
             }
         }
@@ -1042,11 +1077,11 @@ function handleExitFullscreen() {
         }
 
         alert("❌ Interview terminated for leaving fullscreen.");
+        completeInterview();
 
         interviewActive = false;
         stopSpeechRecognition();
         clearInterval(interviewTimer);
-        completeInterview();
         if (typeof faceCamera !== "undefined" && faceCamera) faceCamera.stop();
     }
 }
@@ -1072,8 +1107,12 @@ function startSpeechRecognition() {
                      recognition.stop();
                      isRecording = false;
                     //  recordBtn.innerHTML = '<i class="fas fa-microphone"></i>';
-                     recordBtn.classList.remove('record');
-                     videoStatus.innerHTML = '<i class="fas fa-check-circle"></i><span>Answer recorded</span>';
+                     if (recordBtn) {
+                        recordBtn.classList.remove('record');
+                     }
+                     if (videoStatus) {
+                        videoStatus.innerHTML = '<i class="fas fa-check-circle"></i><span>Answer recorded</span>';
+                     }
                      clearTimeout(speechTimeout); // avoid duplicate calls
                  }
             }
@@ -1102,6 +1141,7 @@ function handleTabSwitch() {
                 stopSpeechRecognition();
                 clearInterval(interviewTimer);
                 completeInterview();
+                stopRecording();
                 if (faceCamera) faceCamera.stop();
             }
         }
