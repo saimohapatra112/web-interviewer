@@ -7,7 +7,7 @@ import google.generativeai as genai
 
 app = Flask(__name__)
 CORS(app)
-genai.configure(api_key="AIzaSyA6ufgD3LujTAEk-2ivEuJqF-2NSDz2fpY")
+genai.configure(api_key="")
 
 # Global variables to store uploaded texts
 uploaded_resume_text = ""
