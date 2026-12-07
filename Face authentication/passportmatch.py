@@ -2,14 +2,18 @@ import cv2
 import face_recognition
 import numpy as np
 import psycopg2
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 
-# PostgreSQL DB connection
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
 conn = psycopg2.connect(
-    host="localhost",
-    database="face_auth",
-    user="postgres",
-    password="password",  # change to your actual password
-    port=5433  # make sure this matches your Docker port
+    host=os.getenv("DB_HOST", "localhost"),
+    database=os.getenv("DB_NAME", "face_auth"),
+    user=os.getenv("DB_USER", "postgres"),
+    password=os.getenv("DB_PASSWORD"),
+    port=os.getenv("DB_PORT", "5433")
 )
 cur = conn.cursor()
 
@@ -58,6 +62,7 @@ while True:
 
         # Compute distances and pick closest match
         face_distances = face_recognition.face_distance(known_face_encodings, face_encoding)
+        print("Face distances:", face_distances)
         best_match_index = np.argmin(face_distances)
 
         if matches[best_match_index]:

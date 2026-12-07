@@ -1,13 +1,21 @@
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import os
-import fitz  # PyMuPDF
+import pymupdf
 import docx
-import google.generativeai as genai
+from google import genai
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = Flask(__name__)
 CORS(app)
-genai.configure(api_key="")
+
+client = genai.Client(
+    api_key=os.getenv("GEMINI_API_KEY")
+)
+
 
 # Global variables to store uploaded texts
 uploaded_resume_text = ""
@@ -22,7 +30,7 @@ def upload_resume():
     text = ""
 
     if ext == "pdf":
-        doc = fitz.open(stream=file.read(), filetype="pdf")
+        doc = pymupdf.open(stream=file.read(), filetype="pdf")
         text = "\n".join(page.get_text() for page in doc)
     elif ext == "docx":
         doc = docx.Document(file)
@@ -42,7 +50,7 @@ def upload_job_description():
     global uploaded_job_description_text
     file = request.files['job_description']
     if file.filename.endswith('.pdf'):
-        doc = fitz.open(stream=file.read(), filetype="pdf")
+        doc = pymupdf.open(stream=file.read(), filetype="pdf")
         jd_text = "\n".join(page.get_text() for page in doc)
     else:
         jd_text = file.read().decode('utf-8')
@@ -62,7 +70,7 @@ def ask():
     full_history = f"{conversation}\nCandidate: {user_response}"
 
     prompt = f"""
-You are Nirmalya AI Interviewer. Conduct an interview based on the following details.
+You are AI Interviewer. Conduct an interview based on the following details.
 
 Job Description:
 {uploaded_job_description_text}
@@ -80,12 +88,22 @@ You are running on a web server, behave like an interviewer and ask the next que
 No need to write Question: or anything, just provide the question text directly.
 """
 
+
     try:
-        model = genai.GenerativeModel("gemini-2.5-pro")
-        result = model.generate_content(prompt)
-        return jsonify({"question": result.text.strip()})
+        result = client.models.generate_content(
+            model=os.getenv(
+                "GEMINI_MODEL", "gemini-2.5-flash"
+            ),
+            contents=prompt
+        )
+
+        return jsonify({
+            "question": result.text.strip()
+        })
+
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
 
 
 if __name__ == "__main__":

@@ -197,26 +197,44 @@ const micBtn = document.getElementById('mic-btn');
            
            
             // Start camera
+          
             async function startCamera() {
                 try {
-                    setInterval(captureAndSendFrame, 500);
-                    const stream = await navigator.mediaDevices.getUserMedia({ 
-                        video: { 
-                            width: { ideal: 1920 },
-                            height: { ideal: 1080 },
-                            facingMode: 'user' 
-                        }, 
-                        audio: false 
-                    });
-                    userCamera.srcObject = stream;  
+                    const stream =
+                        await navigator.mediaDevices.getUserMedia({
+                            video: {
+                                width: { ideal: 640 },
+                                height: { ideal: 480 },
+                                facingMode: "user"
+                            },
+                            audio: false
+                        });
+            
+                    userCamera.srcObject = stream;
+                    userCamera.muted = true;
+                    userCamera.playsInline = true;
+            
+                    await userCamera.play();
+            
                     statusMessage.textContent = "Camera is active";
-                    videoStatus.innerHTML = '<i class="fas fa-check-circle"></i><span>Ready</span>';
+            
+                    videoStatus.innerHTML =
+                        '<i class="fas fa-check-circle"></i><span>Ready</span>';
+            
+                    console.log("Camera initialized successfully");
+            
+                    return true;
+            
                 } catch (err) {
                     console.error("Camera error:", err);
-                    statusMessage.textContent = "Could not access camera. Continuing without video.";
-                    videoStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i><span>Camera error</span>';
+            
+                    statusMessage.textContent =
+                        "Could not access camera.";
+            
+                    return false;
                 }
             }
+
             
             // Start interview
             startBtn.addEventListener('click', async function() {
@@ -242,7 +260,24 @@ const micBtn = document.getElementById('mic-btn');
                 recognition = initSpeechRecognition();
 
                 // Start camera
-                await startCamera();
+                const cameraReady = await startCamera();
+
+                if (!cameraReady) {
+                    alert("Camera initialization failed.");
+                    interviewActive = false;
+                    return;
+                }
+                
+                await initFaceDetection();
+                const faceDetectionTimer = setInterval(() => {
+                   if (!interviewActive) {
+                       clearInterval(faceDetectionTimer);
+                       return;
+                   }
+               
+                   captureAndSendFrame();
+               
+               }, 1000);
 
                 lockFullscreen();
 
@@ -436,7 +471,7 @@ async function uploadResume() {
                  // Avatar
                  const avatar = document.createElement('div');
                  avatar.className = `avatar ${isAI ? 'ai-avatar' : 'user-avatar'}`;
-                 avatar.textContent = isAI ? '🤖' : 'C'; // N for Nirmalya AI, P for Person
+                 avatar.textContent = isAI ? '🤖' : 'C'; 
 
                 // Message content container
                  const contentDiv = document.createElement('div');
@@ -561,13 +596,16 @@ let isAutoProceeding = false;
  let faceMesh;
 let faceCamera;
 
+
 async function initFaceDetection() {
+
     faceMesh = new FaceMesh({
-        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+        locateFile: (file) =>
+            `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
     });
 
     faceMesh.setOptions({
-        maxNumFaces: 1,
+        maxNumFaces: 2,
         refineLandmarks: true,
         minDetectionConfidence: 0.5,
         minTrackingConfidence: 0.5
@@ -575,80 +613,168 @@ async function initFaceDetection() {
 
     faceMesh.onResults(onFaceResults);
 
-    faceCamera = new Camera(userCamera, {
-        onFrame: async () => {
-            await faceMesh.send({ image: userCamera });
-        },
-        width: 640,
-        height: 480
-    });
+    async function processFrame() {
 
-    faceCamera.start();
+        if (!interviewActive) return;
+
+        try {
+            if (userCamera.readyState >= 2) {
+                await faceMesh.send({
+                    image: userCamera
+                });
+            }
+        } catch (error) {
+            console.error("FaceMesh error:", error);
+        }
+
+        if (interviewActive) {
+            requestAnimationFrame(processFrame);
+        }
+    }
+
+    requestAnimationFrame(processFrame);
+
+    console.log("Real-time face tracking started");
 }
 
+
+
 function onFaceResults(results) {
-    if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) return;
+
     if (!interviewActive) return;
 
-    const numberOfFaces = results.multiFaceLandmarks.length;
+    const faces = results.multiFaceLandmarks || [];
+    const numberOfFaces = faces.length;
+    const now = Date.now();
+
+    const cameraWarning =
+        document.getElementById("camera-warning");
+
+    // --- No Face Detection ---
+    if (numberOfFaces === 0) {
+
+        overlayCtx.clearRect(
+            0,
+            0,
+            overlayCanvas.width,
+            overlayCanvas.height
+        );
+
+        console.log("No face detected");
+
+        return;
+    }
 
     // --- Multiple Person Detection ---
     if (numberOfFaces > 1) {
-        const now = Date.now();
+
         if (now - lastFaceWarning > 4000) {
+
             multipleFaceCount++;
             lastFaceWarning = now;
 
-            console.warn("⚠️ Multiple faces detected", multipleFaceCount);
+            console.warn(
+                "Multiple faces detected:",
+                multipleFaceCount
+            );
 
             if (multipleFaceCount >= 10) {
-                alert("❌ Interview terminated due to repeated presence of multiple people.");
+
+                alert(
+                    "Interview terminated due to repeated presence of multiple people."
+                );
+
                 interviewActive = false;
                 clearInterval(interviewTimer);
                 stopSpeechRecognition();
                 completeInterview();
+
                 if (faceCamera) faceCamera.stop();
+
                 return;
             }
         }
-    } 
-    // --- Process first detected face for look-away detection ---
-    const landmarks = results.multiFaceLandmarks[0];
+    }
+
+    // --- Get Facial Landmarks ---
+    const landmarks = faces[0];
+
     highlightFaceBox(landmarks);
 
     const nose = landmarks[1];
     const leftEye = landmarks[33];
     const rightEye = landmarks[263];
 
-    const xDiff = rightEye.x - leftEye.x;
-    const noseCenterOffset = nose.x - (leftEye.x + xDiff / 2);
-    const threshold = 0.04;
-    const now = Date.now();
+    // --- Calculate Eye Center ---
+    const eyeCenterX =
+        (leftEye.x + rightEye.x) / 2;
 
-    let isLookingAway = Math.abs(noseCenterOffset) > threshold;
+    // --- Calculate Eye Distance ---
+    const eyeDistance = Math.hypot(
+        rightEye.x - leftEye.x,
+        rightEye.y - leftEye.y
+    );
 
-    if (isLookingAway && now - lastAlertTime > 4000) {
+    if (eyeDistance < 0.001) return;
+
+    // --- Normalized Head Movement ---
+    const noseCenterOffset =
+        (nose.x - eyeCenterX) / eyeDistance;
+
+    const threshold = 0.25;
+
+    const isLookingAway =
+        Math.abs(noseCenterOffset) > threshold;
+
+    // --- Real-time Debugging ---
+    console.log(
+        "Faces:", numberOfFaces,
+        "| Head offset:", noseCenterOffset.toFixed(4),
+        "| Looking away:", isLookingAway
+    );
+
+    // --- Look Away Detection ---
+    if (isLookingAway &&
+        now - lastAlertTime > 4000) {
+
         lookAwayCount++;
         lastAlertTime = now;
 
-        // alert(`⚠️ You looked away from the screen ${lookAwayCount} / 4 times. Please focus on the interview.`);
-        const cameraWarning = document.getElementById("camera-warning");
-        cameraWarning.style.display = "block";
-        setTimeout(() => {
-            cameraWarning.style.display = "none";
-        }, 3000);
-        console.log("Looked away:", lookAwayCount);
+        if (cameraWarning) {
 
+            cameraWarning.style.display = "block";
+
+            setTimeout(() => {
+                cameraWarning.style.display = "none";
+            }, 3000);
+        }
+
+        console.warn(
+            "Looked away:", lookAwayCount
+        );
+
+        // --- Terminate Interview ---
         if (lookAwayCount > 20) {
-            alert("⚠️ You have reached the limit. Interview will be terminated.");
+
+            alert(
+                "You have reached the limit. Interview will be terminated."
+            );
+
             interviewActive = false;
+
             clearInterval(interviewTimer);
+
             stopSpeechRecognition();
+
             completeInterview();
+
             if (faceCamera) faceCamera.stop();
+
+            return;
         }
     }
 }
+
     // Complete interview
             function completeInterview() {
                 stopRecording();
@@ -824,10 +950,6 @@ function handleFaceDetectionResult(data) {
         }
     }
 }
-
-// Call this after camera starts
-setInterval(captureAndSendFrame, 5000);
-
 
 // Call this after camera starts
 setInterval(captureAndSendFrame, 5000);

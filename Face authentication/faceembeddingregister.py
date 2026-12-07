@@ -1,104 +1,127 @@
+
+import os
 import psycopg2
 import face_recognition
-import numpy as np
+from pathlib import Path
 from tkinter import Tk, filedialog
-import time
+from dotenv import load_dotenv
 
-# PostgreSQL Docker credentials
-POSTGRES_USER = "postgres"
-POSTGRES_PASSWORD = "password"
-POSTGRES_HOST = "localhost"
-POSTGRES_PORT = "5433"
+# Load database credentials
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+DB_HOST = os.getenv("DB_HOST", "localhost")
+DB_PORT = os.getenv("DB_PORT", "5433")
+DB_USER = os.getenv("DB_USER", "postgres")
+DB_PASSWORD = os.getenv("DB_PASSWORD")
 
 conn = None
 cur = None
 
 try:
-    print("Connecting to default 'postgres' database...")
+    # Create database if it does not exist
     conn = psycopg2.connect(
         database="postgres",
-        user=POSTGRES_USER,
-        password=POSTGRES_PASSWORD,
-        host=POSTGRES_HOST,
-        port=POSTGRES_PORT
+        user=DB_USER,
+        password=DB_PASSWORD,
+        host=DB_HOST,
+        port=DB_PORT
     )
+
     conn.autocommit = True
     cur = conn.cursor()
 
-    # Create face_auth database if not exists
-    cur.execute("SELECT 1 FROM pg_database WHERE datname = 'face_auth'")
-    exists = cur.fetchone()
-    if not exists:
-        cur.execute("CREATE DATABASE face_auth;")
-        print("✅ Database 'face_auth' created.")
+    cur.execute(
+        "SELECT 1 FROM pg_database WHERE datname = 'face_auth'"
+    )
+
+    if not cur.fetchone():
+        cur.execute("CREATE DATABASE face_auth")
+        print("Database created successfully.")
     else:
-        print("⚠️ Database 'face_auth' already exists.")
+        print("Database already exists.")
+
     cur.close()
     conn.close()
 
-except Exception as e:
-    print("❌ Error creating database:", e)
-
-# Wait before connecting to the new database
-time.sleep(2)
-
-try:
-    print("Connecting to 'face_auth' database...")
+    # Connect to face_auth database
     conn = psycopg2.connect(
         database="face_auth",
-        user=POSTGRES_USER,
-        password=POSTGRES_PASSWORD,
-        host=POSTGRES_HOST,
-        port=POSTGRES_PORT
+        user=DB_USER,
+        password=DB_PASSWORD,
+        host=DB_HOST,
+        port=DB_PORT
     )
-    conn.autocommit = True
-    cur = conn.cursor()
 
-    # Create pgvector extension
-    cur.execute("CREATE EXTENSION IF NOT EXISTS vector;")
-    print("✅ Extension 'vector' ensured.")
+    cur = conn.cursor()
 
     # Create users table
     cur.execute("""
-    CREATE TABLE IF NOT EXISTS users (
-        id SERIAL PRIMARY KEY,
-        name TEXT,
-        face_embedding VECTOR(128)
-    );
+        CREATE TABLE IF NOT EXISTS users (
+            id SERIAL PRIMARY KEY,
+            name TEXT,
+            face_embedding DOUBLE PRECISION[]
+        )
     """)
-    print("✅ Table 'users' ensured.")
 
-    # Open file dialog to select image
-    Tk().withdraw()
+    conn.commit()
+    print("Users table ready.")
+
+    # Select passport-size photograph
+    root = Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+
     file_path = filedialog.askopenfilename(
-        title="Select Passport Photo",
-        filetypes=[("Image files", "*.jpg *.jpeg *.png")]
+        title="Select Passport Size Photo",
+        filetypes=[
+            ("Image files", "*.jpg *.jpeg *.png")
+        ]
     )
-    if not file_path:
-        raise Exception("No file selected.")
 
-    # Load and encode face
+    root.destroy()
+
+    if not file_path:
+        raise Exception("No photograph selected.")
+
+    # Generate facial embedding
     image = face_recognition.load_image_file(file_path)
     encodings = face_recognition.face_encodings(image)
+
     if len(encodings) == 0:
-        raise Exception("No face found in the image.")
+        raise Exception("No face detected in photograph.")
+
+    if len(encodings) > 1:
+        raise Exception("Please select a photo with only one face.")
+
     face_encoding = encodings[0]
 
-    # Get user name
-    name = input("Enter the name associated with the passport photo: ").strip()
+    name = input("Enter your full name: ").strip()
+
     if not name:
         raise Exception("Name cannot be empty.")
 
-    # Insert into database
-    cur.execute("INSERT INTO users (name, face_embedding) VALUES (%s, %s)",
-                (name, face_encoding.tolist()))
+    # Store facial embedding
+    cur.execute(
+        """
+        INSERT INTO users (name, face_embedding)
+        VALUES (%s, %s)
+        """,
+        (name, face_encoding.tolist())
+    )
+
     conn.commit()
-    print(f"✅ Successfully inserted face embedding for {name}.")
+
+    print(f"Face registered successfully for {name}.")
+    print("You can now start the interview.")
 
 except Exception as e:
-    print(f"❌ Error: {e}")
+    print("Error:", e)
 
 finally:
-    if cur: cur.close()
-    if conn: conn.close()
-    print("🔒 Database connection closed.")
+    if cur is not None:
+        cur.close()
+
+    if conn is not None:
+        conn.close()
+
+    print("Database connection closed.")

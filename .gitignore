@@ -1,0 +1,41 @@
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# API keys and database credentials
+.env
+.env.*
+!.env.example
+
+# Personal and biometric data
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.npy
+*.pkl
+*.sql
+*.dump
+*.backup
+uploads/
+resumes/
+registered_faces/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db

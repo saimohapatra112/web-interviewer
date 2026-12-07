@@ -18,7 +18,7 @@ def load_known_faces():
         database="face_auth",
         user="postgres",
         password="password",
-        port=5433
+        port=5432
     )
     cur = conn.cursor()
     cur.execute("SELECT name, face_embedding FROM users")
